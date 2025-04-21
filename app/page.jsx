@@ -11,6 +11,7 @@ async function getData() {
       "cache-control": "no-cache",
       "x-apikey": "65607cfa91e493a72fbe7b1a",
     },
+    cache: "no-store",
   });
 
   if (!res.ok) {
@@ -22,6 +23,7 @@ async function getData() {
 
 export default async function Home() {
   const data = await getData();
+  console.log(data); // Check this in the terminal (since this is server-side)
 
   return (
     <>

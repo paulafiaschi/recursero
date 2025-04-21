@@ -7,6 +7,10 @@ import SubfilterButton from "./SubfilterButton";
 import { create } from "domain";
 
 export default function Main(props) {
+  useEffect(() => {
+    console.log("Data received in client:", props.data);
+  }, [props.data]);
+
   const [filter, setFilter] = useState("Todas");
   const [filteredList, setFilteredList] = useState(props.data);
   const [subcategories, setSubcategories] = useState([new Set()]);
@@ -28,7 +32,13 @@ export default function Main(props) {
 
   function filterList(f) {
     setFilter(f);
-    setFilteredList(props.data.filter((ficha) => ficha.Categoría === f));
+    setFilteredList(
+      props.data.filter((ficha) =>
+        Array.isArray(ficha.Categoría)
+          ? ficha.Categoría.includes(f)
+          : ficha.Categoría === f
+      )
+    );
     setSubfilteredList([]);
     setSubcategory("");
   }
@@ -44,9 +54,15 @@ export default function Main(props) {
   const categories = ["Todas"];
 
   props.data.map((ficha) => {
-    categories.includes(ficha.Categoría)
-      ? null
-      : categories.push(ficha.Categoría);
+    const categorias = Array.isArray(ficha.Categoría)
+      ? ficha.Categoría
+      : [ficha.Categoría];
+
+    categorias.forEach((cat) => {
+      if (!categories.includes(cat)) {
+        categories.push(cat);
+      }
+    });
   });
 
   var accent_map = {
@@ -101,6 +117,7 @@ export default function Main(props) {
       : filter === "Todas"
       ? props.data
       : filteredList;
+
   return (
     <>
       <div className="search md:absolute md:right-36">

@@ -4,7 +4,8 @@ import Link from "next/link";
 export default function Row({ ...props }) {
   let languages = [];
   if (props.row === "Idiomas" && props.displayedInfo != undefined) {
-    languages = props.displayedInfo.split(",");
+    languages = props.displayedInfo.split(", ");
+    console.log(languages);
   }
 
   return props.displayedInfo != "" ? (
@@ -16,6 +17,7 @@ export default function Row({ ...props }) {
           height={35}
           alt={`/${props.row}.svg`}
         />
+
         <p className="ml-3 hidden md:block">{props.row}</p>
       </div>
 
