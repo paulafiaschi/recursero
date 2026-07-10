@@ -3,18 +3,17 @@ import Image from "next/image";
 
 import Modal from "./Modal";
 export default function Ficha({ props }) {
-  //   cleanDescription();
-  //   let descrArray;
-  //   function cleanDescription() {
-  //     let descrArray = props.Descripcion.split("; ");
-  //     //   console.log(descrArray);
-  //   }
-  //   console.log(props);
-
-  const [displayedInfo, setDisplayedInfo] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [displayedInfo, setDisplayedInfo] = useState(null);
 
   function handleInfo(props) {
-    displayedInfo.length == 0 ? setDisplayedInfo(props) : setDisplayedInfo([]);
+    if (isOpen) {
+      setIsOpen(false);
+      setDisplayedInfo(null);
+    } else {
+      setIsOpen(true);
+      setDisplayedInfo(props);
+    }
   }
 
   return (
@@ -23,9 +22,12 @@ export default function Ficha({ props }) {
         <td className="md:max-w-36">
           <p className="text-lg font-bold">{props.Nombre}</p>
           <p className="text-neutral-400">
-            {props.Categoría} | {props.Subcategoría}
+            {Array.isArray(props.Categoría)
+              ? props.Categoría.join(", ")
+              : props.Categoría}{" "}
+            | {props.Subcategoría}
           </p>
-          {props.Teléfono != "" ? (
+          {props.Teléfono ? (
             <p className="flex items-center mt-3 ">
               <Image
                 src="/Teléfono.svg"

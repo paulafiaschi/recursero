@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import Ficha from "./Ficha";
 import FilterButton from "./FilterButton";
 import SubfilterButton from "./SubfilterButton";
-import { create } from "domain";
 
 export default function Main(props) {
   useEffect(() => {
@@ -25,7 +24,7 @@ export default function Main(props) {
   useEffect(() => {
     setSubcategories([]);
     const newSubcategories = new Set(
-      filteredList.map((item) => item.Subcategoría)
+      filteredList.map((item) => item.Subcategoría),
     );
     setSubcategories(Array.from(newSubcategories));
   }, [filter, props.data, filteredList]);
@@ -36,8 +35,8 @@ export default function Main(props) {
       props.data.filter((ficha) =>
         Array.isArray(ficha.Categoría)
           ? ficha.Categoría.includes(f)
-          : ficha.Categoría === f
-      )
+          : ficha.Categoría === f,
+      ),
     );
     setSubfilteredList([]);
     setSubcategory("");
@@ -47,7 +46,7 @@ export default function Main(props) {
     s === "Limpiar" ? setSubcategory("") : setSubcategory(s);
 
     setSubfilteredList(
-      filteredList.filter((ficha) => ficha.Subcategoría === s)
+      filteredList.filter((ficha) => ficha.Subcategoría === s),
     );
   }
 
@@ -77,10 +76,12 @@ export default function Main(props) {
     Ó: "o",
     Ú: "u",
   };
+
+  // Fixed: now handles arrays (multi-category items) as well as strings/null/undefined
   function accent_fold(s) {
-    if (!s) {
-      return "";
-    }
+    if (!s) return "";
+    if (Array.isArray(s)) s = s.join(" ");
+    s = String(s);
     var ret = "";
     for (var i = 0; i < s.length; i++) {
       ret += accent_map[s.charAt(i)] || s.charAt(i);
@@ -88,35 +89,35 @@ export default function Main(props) {
     return ret;
   }
 
+  // Fixed: explicit, readable logic instead of the `[] && x` truthiness trick
   function searchInfo(e) {
     const input = e.target.value.toLowerCase();
 
-    let searchedResults = props.data.filter((item) => {
+    if (input === "") {
+      setSearchedResults([]);
+      setIsSearching(0);
+      return;
+    }
+
+    const results = props.data.filter((item) => {
       return (
         accent_fold(item.Nombre).toLowerCase().includes(input) ||
         accent_fold(item.Categoría).toLowerCase().includes(input)
       );
     });
 
-    input === ""
-      ? (searchedResults = [] && setIsSearching(0))
-      : setSearchedResults(searchedResults);
-
-    searchedResults === undefined
-      ? setIsSearching(0)
-      : searchedResults != undefined && searchedResults.length == 0
-      ? setIsSearching(2)
-      : setIsSearching(1);
+    setSearchedResults(results);
+    setIsSearching(results.length === 0 ? 2 : 1);
   }
 
   cleanData =
     isSearching === 1
       ? searchedResults
       : subfilteredList.length !== 0
-      ? subfilteredList
-      : filter === "Todas"
-      ? props.data
-      : filteredList;
+        ? subfilteredList
+        : filter === "Todas"
+          ? props.data
+          : filteredList;
 
   return (
     <>
